@@ -3,32 +3,65 @@ name: Package
 on:
   push:
     branches: ["main"]
-    tags:
-      - "*"
   pull_request:
     branches: ["main"]
+  workflow_dispatch:
 
-env:
-  CARGO_TERM_COLOR: always
+permissions:
+  contents: write
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
+  windows:
+    runs-on: windows-latest
 
     steps:
       - uses: actions/checkout@v4
-      - name: Install dependencies
-        run: cargo install just && rustup target add x86_64-pc-windows-gnu && sudo apt-get update -y && sudo apt-get install -y gcc-mingw-w64-x86-64 binutils-mingw-w64-x86-64
+        with:
+          fetch-depth: 0 # full history and tags, needed for the change list
+
+      - name: Set version and write release notes
+        shell: pwsh
+        run: |
+          $version = "1.0.$env:GITHUB_RUN_NUMBER"
+          $tag = "v$version"
+
+          $manifest = Get-Content manifest.json -Raw | ConvertFrom-Json
+          $manifest.Version = $version
+          $manifest | ConvertTo-Json -Depth 10 | Set-Content manifest.json
+
+          $previous = git tag --merged HEAD --list "v*" --sort=-v:refname |
+            Where-Object { $_ -ne $tag } | Select-Object -First 1
+          if ($previous) {
+            $heading = "## Changes since $previous"
+            $changes = git log "$previous..HEAD" --pretty="- %s (%h)"
+          } else {
+            $heading = "## Recent changes"
+            $changes = git log -20 --pretty="- %s (%h)"
+          }
+          @($heading, "") + $changes | Set-Content release-notes.md
+
+          "TAG=$tag" | Add-Content $env:GITHUB_ENV
+
+      - name: Test
+        run: cargo test --locked
+
       - name: Package
-        run: just package
-      - name: Run tests
-        run: cargo test --verbose
+        shell: pwsh
+        run: ./build-windows.ps1
+
       - uses: actions/upload-artifact@v4
         with:
-          name: opendeck-akp05.plugin
-          path: build/
+          name: opendeck-n1-windows
+          path: build/opendeck-n1-windows.plugin.zip
+          if-no-files-found: error
+
       - name: Release
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
-        if: github.ref_type == 'tag'
         with:
-          files: build/opendeck-akp05.plugin.zip
+          tag_name: ${{ env.TAG }}
+          target_commitish: ${{ github.sha }}
+          name: ${{ env.TAG }}
+          body_path: release-notes.md
+          files: build/opendeck-n1-windows.plugin.zip
+          fail_on_unmatched_files: true
