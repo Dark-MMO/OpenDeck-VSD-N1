@@ -1,4 +1,4 @@
-id := "com.github.ambiso.opendeck-akp05.sdPlugin"
+id := "com.github.rattenjunge-samu.opendeck-n1.sdPlugin"
 
 release: bump package tag
 
@@ -41,10 +41,10 @@ collect:
     mkdir -p build/{{id}}
     cp -r assets build/{{id}}
     cp manifest.json build/{{id}}
-    -cp target/plugin-linux/x86_64-unknown-linux-gnu/release/opendeck-akp05 build/{{id}}/opendeck-akp05-linux
-    -cp target/plugin-mac/universal2-apple-darwin/release/opendeck-akp05 build/{{id}}/opendeck-akp05-mac
-    -cp target/plugin-win/x86_64-pc-windows-gnu/release/opendeck-akp05.exe build/{{id}}/opendeck-akp05-win.exe
+    cp target/plugin-linux/x86_64-unknown-linux-gnu/release/opendeck-n1 build/{{id}}/opendeck-n1-linux
+    cp target/plugin-mac/universal2-apple-darwin/release/opendeck-n1 build/{{id}}/opendeck-n1-mac
+    cp target/plugin-win/x86_64-pc-windows-gnu/release/opendeck-n1.exe build/{{id}}/opendeck-n1-win.exe
 
 [working-directory: "build"]
 zip:
-    zip -r opendeck-akp05.plugin.zip {{id}}/
+    zip -r opendeck-n1.plugin.zip {{id}}/

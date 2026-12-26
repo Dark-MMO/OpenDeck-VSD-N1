@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PLUGIN_ID="com.github.ambiso.opendeck-akp05.sdPlugin"
+PLUGIN_ID="com.github.rattenjunge-samu.opendeck-n1.sdPlugin"
 TARGET_TRIPLE="x86_64-unknown-linux-gnu"
 TARGET_DIR="target/plugin-linux"
 BIN_PATH="${TARGET_DIR}/${TARGET_TRIPLE}/release/opendeck-n1"

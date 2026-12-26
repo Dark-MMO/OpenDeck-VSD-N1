@@ -26,6 +26,13 @@ Requires OpenDeck 2.5.0 or newer
 3. Download [udev rules](./40-opendeck-vsd-n1.rules) and install them by copying into `/etc/udev/rules.d/` and running `sudo udevadm control --reload-rules`
 4. Unplug and plug again the device, restart OpenDeck
 
+## Windows
+
+1. Download `opendeck-n1-windows.plugin.zip` from this repository's Releases page
+2. In OpenDeck: Plugins -> Install from file
+
+To build it yourself, install Rust (MSVC) and the Visual Studio C++ Build Tools, then run `powershell -ExecutionPolicy Bypass -File .\build-windows.ps1 -Install` with OpenDeck closed.
+
 ## Adding new devices
 
 Read [this wiki page](https://github.com/4ndv/opendeck-akp03/wiki/Adding-support-for-new-devices) for more information.
