@@ -11,7 +11,26 @@ permissions:
   contents: write
 
 jobs:
+  linux:
+    runs-on: ubuntu-22.04 # older base, so the binary runs on more distros
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Test
+        run: cargo test --locked
+
+      - name: Build
+        run: cargo build --release --locked
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-binary
+          path: target/release/opendeck-n1
+          if-no-files-found: error
+
   windows:
+    needs: linux
     runs-on: windows-latest
 
     steps:
@@ -49,10 +68,23 @@ jobs:
         shell: pwsh
         run: ./build-windows.ps1
 
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux-binary
+          path: linux-binary
+
+      - name: Add the Linux binary to the package
+        shell: pwsh
+        run: |
+          $id = 'com.github.rattenjunge-samu.opendeck-n1.sdPlugin'
+          Copy-Item linux-binary/opendeck-n1 "build/$id/opendeck-n1-linux"
+          & "$env:SystemRoot\System32\tar.exe" -a -c -f build/opendeck-n1.plugin.zip -C build $id
+          if ($LASTEXITCODE -ne 0) { throw 'Creating the zip failed.' }
+
       - uses: actions/upload-artifact@v4
         with:
-          name: opendeck-n1-windows
-          path: build/opendeck-n1-windows.plugin.zip
+          name: opendeck-n1
+          path: build/opendeck-n1.plugin.zip
           if-no-files-found: error
 
       - name: Release
@@ -63,5 +95,7 @@ jobs:
           target_commitish: ${{ github.sha }}
           name: ${{ env.TAG }}
           body_path: release-notes.md
-          files: build/opendeck-n1-windows.plugin.zip
+          files: |
+            build/opendeck-n1.plugin.zip
+            40-opendeck-vsd-n1.rules
           fail_on_unmatched_files: true
