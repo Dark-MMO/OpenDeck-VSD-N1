@@ -10,6 +10,11 @@ on:
 permissions:
   contents: write
 
+# A newer push cancels the older run, including one still waiting to release.
+concurrency:
+  group: package-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   linux:
     runs-on: ubuntu-22.04 # older base, so the binary runs on more distros
@@ -32,6 +37,8 @@ jobs:
   windows:
     needs: linux
     runs-on: windows-latest
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
 
     steps:
       - uses: actions/checkout@v4
@@ -39,6 +46,7 @@ jobs:
           fetch-depth: 0 # full history and tags, needed for the change list
 
       - name: Set version and write release notes
+        id: version
         shell: pwsh
         run: |
           $version = "1.0.$env:GITHUB_RUN_NUMBER"
@@ -59,7 +67,7 @@ jobs:
           }
           @($heading, "") + $changes | Set-Content release-notes.md
 
-          "TAG=$tag" | Add-Content $env:GITHUB_ENV
+          "tag=$tag" | Add-Content $env:GITHUB_OUTPUT
 
       - name: Test
         run: cargo test --locked
@@ -84,16 +92,29 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: opendeck-n1
-          path: build/opendeck-n1.plugin.zip
+          path: |
+            build/opendeck-n1.plugin.zip
+            release-notes.md
+            40-opendeck-vsd-n1.rules
           if-no-files-found: error
 
-      - name: Release
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-        uses: softprops/action-gh-release@v2
+  release:
+    needs: windows
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    # The one hour delay is the "Wait timer" on this environment, set in the repo settings.
+    environment: release
+
+    steps:
+      - uses: actions/download-artifact@v4
         with:
-          tag_name: ${{ env.TAG }}
+          name: opendeck-n1
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.windows.outputs.tag }}
           target_commitish: ${{ github.sha }}
-          name: ${{ env.TAG }}
+          name: ${{ needs.windows.outputs.tag }}
           body_path: release-notes.md
           files: |
             build/opendeck-n1.plugin.zip
