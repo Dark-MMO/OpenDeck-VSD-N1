@@ -28,10 +28,24 @@ Requires OpenDeck 2.5.0 or newer
 
 ## Windows
 
-1. Download `opendeck-n1-windows.plugin.zip` from this repository's Releases page
+1. Download `opendeck-n1.plugin.zip` from this repository's Releases page
 2. In OpenDeck: Plugins -> Install from file
 
 To build it yourself, install Rust (MSVC) and the Visual Studio C++ Build Tools, then run `powershell -ExecutionPolicy Bypass -File .\build-windows.ps1 -Install` with OpenDeck closed.
+
+## Layout in OpenDeck
+
+OpenDeck draws a grid 3 wide and 7 tall, with the knob underneath. On the real N1 the knob is at the top right.
+
+| OpenDeck | On the N1 |
+| --- | --- |
+| Row 1, slots 1 and 2 | Two round buttons (no screen) |
+| Row 1, slot 3 | Not used |
+| Row 2 | Three small screens (display only) |
+| Rows 3 to 7 | 15 LCD keys |
+| Knob slot below the grid | Knob: turn and press |
+
+If the small screens look cropped or small, set the `OPENDECK_N1_STRIP_SIZE` environment variable (default `64`, try `80`) and restart OpenDeck.
 
 ## Adding new devices
 
