@@ -1,97 +1,115 @@
 # OpenDeck VSD Inside N1 Plugin
 
-An unofficial plugin for VSD Inside N1
+An unofficial [OpenDeck](https://github.com/4ndv/opendeck) plugin for the **VSD Inside N1** control surface.
 
-## Disclaimer
+This repository contains the plugin source, build scripts, and device rules needed to use the N1 with OpenDeck.
 
-This is a fork of the apk05 plugin that I heavily vibecoded using codex to get something that is somehow working.
-I have no idea how any of this works and don't provide any support.
+## Contents
 
-For similar devices (Mirabox N1 and so on) you may just have to adapt the udev rules, rebuild the package and using this as plugin it may work.
+- [Compatibility](#compatibility)
+- [Installation](#installation)
+  - [Linux](#linux)
+  - [Windows](#windows)
+- [Device layout](#device-layout)
+- [Building from source](#building-from-source)
+- [Adding support for other devices](#adding-support-for-other-devices)
+- [Acknowledgments](#acknowledgments)
+- [Disclaimer](DISCLAIMER.md)
 
-I added a build script _build_with_docker.sh_ for building
+## Compatibility
 
-## OpenDeck version
+- **OpenDeck:** version 2.5.0 or newer
+- **Supported device:** VSD Inside N1
+- **USB ID:** `5548:1002`
 
-Requires OpenDeck 2.5.0 or newer
+Support for similar devices, such as the Mirabox N1, may be possible with adjustments to the udev rules and a rebuilt plugin. Compatibility with other devices is not guaranteed.
 
-## Supported devices
+## Installation
 
-- VSD Inside N1 (5548:1002)
+Download the latest package from the [GitHub Releases page](https://github.com/Dark-MMO/opendeck-vsd-n1/releases).
 
-## Platform support
+### Linux
 
-1. Download an archive from [releases](https://github.com/rattenjunge-samu/opendeck-vsd-n1/releases)
-2. In OpenDeck: Plugins -> Install from file
-3. Download [udev rules](./40-opendeck-vsd-n1.rules) and install them by copying into `/etc/udev/rules.d/` and running `sudo udevadm control --reload-rules`
-4. Unplug and plug again the device, restart OpenDeck
+1. Download the latest release archive from [Releases](https://github.com/Dark-MMO/opendeck-vsd-n1/releases).
+2. In OpenDeck, open **Plugins → Install from file** and select the downloaded archive.
+3. Install the [udev rules](40-opendeck-vsd-n1.rules) by copying the file to `/etc/udev/rules.d/`.
+4. Reload the udev rules:
+   ```sh
+   sudo udevadm control --reload-rules
+   ```
+5. Disconnect and reconnect the device, then restart OpenDeck.
 
-## Windows
+### Windows
 
-1. Download `opendeck-n1.plugin.zip` from this repository's Releases page
-2. In OpenDeck: Plugins -> Install from file
+1. Download `opendeck-n1.plugin.zip` from the [repository's Releases page](https://github.com/Dark-MMO/opendeck-vsd-n1/releases).
+2. In OpenDeck, open **Plugins → Install from file** and select the downloaded ZIP archive.
 
-To build it yourself, install Rust (MSVC) and the Visual Studio C++ Build Tools, then run `powershell -ExecutionPolicy Bypass -File .\build-windows.ps1 -Install` with OpenDeck closed.
+To build and install the plugin yourself, install Rust with the MSVC toolchain and the Visual Studio C++ Build Tools. Close OpenDeck, then run:
 
-## Layout in OpenDeck
+```powershell
+powershell -ExecutionPolicy Bypass -File .\build-windows.ps1 -Install
+```
 
-OpenDeck draws a grid 3 wide and 7 tall, with the knob underneath. On the real N1 the knob is at the top right.
+## Device layout
 
-| OpenDeck | On the N1 |
+OpenDeck presents a grid that is three columns wide and seven rows tall, with a knob positioned below the grid. On the physical N1, the knob is located at the top right.
+
+| OpenDeck control | Physical N1 control |
 | --- | --- |
-| Row 1, slots 1 and 2 | Two round buttons (no screen) |
-| Row 1, slot 3 | Not used |
-| Row 2 | Three small screens (display only) |
-| Rows 3 to 7 | 15 LCD keys |
-| Knob slot below the grid | Knob: turn and press |
+| Row 1, slots 1–2 | Two round buttons (no display) |
+| Row 1, slot 3 | Unused |
+| Row 2 | Three small displays (display only) |
+| Rows 3–7 | 15 LCD keys |
+| Knob slot below the grid | Knob (rotate and press) |
 
-If the small screens look cropped or small, set the `OPENDECK_N1_STRIP_SIZE` environment variable (default `64`, try `80`) and restart OpenDeck.
+If the small displays appear cropped or too small, set the `OPENDECK_N1_STRIP_SIZE` environment variable. Its default value is `64`; try `80` and restart OpenDeck.
 
-## Adding new devices
-
-Read [this wiki page](https://github.com/4ndv/opendeck-akp03/wiki/Adding-support-for-new-devices) for more information.
-
-## Building
+## Building from source
 
 ### Prerequisites
 
-You'll need:
+The provided build workflow expects:
 
-- A Linux OS of some sort
-- Rust 1.87 and up with `x86_64-unknown-linux-gnu` and `x86_64-pc-windows-gnu` targets installed
-- gcc with Windows support
+- Linux
+- Rust 1.87 or newer
+- The `x86_64-unknown-linux-gnu` and `x86_64-pc-windows-gnu` Rust targets
+- GCC with Windows cross-compilation support
 - Docker
 - [just](https://just.systems)
 
-On Arch Linux:
+On Arch Linux, install the required packages with:
 
 ```sh
 sudo pacman -S just mingw-w64-gcc mingw-w64-binutils
 ```
 
-Adding rust targets:
+Add the required Rust target:
 
 ```sh
 rustup target add x86_64-pc-windows-gnu
 rustup target add x86_64-unknown-linux-gnu
 ```
 
-### Preparing environment
+### Prepare the build environment
 
 ```sh
-$ just prepare
+just prepare
 ```
 
-This will build docker image for macOS crosscompilation
+This prepares the Docker image used for macOS cross-compilation.
 
-### Building a release package
+### Build release packages
 
 ```sh
-$ just package
+just package
 ```
+
+## Adding support for other devices
+
+For general guidance on adding device support to OpenDeck plugins, see the [OpenDeck device support wiki](https://github.com/4ndv/opendeck-akp03/wiki/Adding-support-for-new-devices).
 
 ## Acknowledgments
 
-All work is based on all the other opendeck plugins for these non-elgato devices
+This project builds on the work and examples provided by other OpenDeck plugins for non-Elgato devices. Thanks to the OpenDeck community and contributors whose work made this project possible.
 
-Take a look at the opendeck discord if you want more info
+For community discussion and additional OpenDeck information, visit the [OpenDeck Discord community](https://discord.gg/opendeck).
