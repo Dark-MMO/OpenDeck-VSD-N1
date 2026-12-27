@@ -69,10 +69,15 @@ impl Kind {
         }
     }
     pub fn touch_image_format(&self) -> ImageFormat {
+        // Sources disagree on the small screens' size, so it can be overridden for testing.
+        let side = std::env::var("OPENDECK_N1_STRIP_SIZE")
+            .ok()
+            .and_then(|v| v.parse().ok())
+            .filter(|v| (32..=100).contains(v))
+            .unwrap_or(64);
         ImageFormat {
             mode: ImageMode::JPEG,
-            // N1 second screen segments are 64x64 each.
-            size: (64, 64),
+            size: (side, side),
             rotation: ImageRotation::Rot0,
             mirror: ImageMirroring::None,
         }
