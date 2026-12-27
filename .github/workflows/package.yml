@@ -1,10 +1,27 @@
 name: Package
 
 on:
+  # Only changes to these files build and release. README, docs and the like do not.
   push:
     branches: ["main"]
+    paths:
+      - "src/**"
+      - "assets/**"
+      - "manifest.json"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "build-windows.ps1"
+      - "40-opendeck-vsd-n1.rules"
   pull_request:
     branches: ["main"]
+    paths:
+      - "src/**"
+      - "assets/**"
+      - "manifest.json"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "build-windows.ps1"
+      - "40-opendeck-vsd-n1.rules"
   workflow_dispatch:
 
 permissions:
@@ -49,8 +66,17 @@ jobs:
         id: version
         shell: pwsh
         run: |
-          $version = "1.0.$env:GITHUB_RUN_NUMBER"
-          $tag = "v$version"
+          # Count up from the last published release, so cancelled runs don't use up numbers.
+          # A commit that already has a release tag keeps it (for re-runs).
+          $tag = git tag --points-at HEAD --list "v1.0.*" | Select-Object -First 1
+          if (-not $tag) {
+            $last = git tag --list "v1.0.*" |
+              Where-Object { $_ -match '^v1\.0\.\d+$' } |
+              ForEach-Object { [int]($_ -split '\.')[2] } |
+              Measure-Object -Maximum
+            $tag = "v1.0.$([int]$last.Maximum + 1)"
+          }
+          $version = $tag.Substring(1)
 
           $manifest = Get-Content manifest.json -Raw | ConvertFrom-Json
           $manifest.Version = $version
@@ -58,12 +84,14 @@ jobs:
 
           $previous = git tag --merged HEAD --list "v*" --sort=-v:refname |
             Where-Object { $_ -ne $tag } | Select-Object -First 1
+          # List only the commits that touched the plugin (same files as the filter at the top).
+          $plugin = 'src', 'assets', 'manifest.json', 'Cargo.toml', 'Cargo.lock', 'build-windows.ps1', '40-opendeck-vsd-n1.rules'
           if ($previous) {
             $heading = "## Changes since $previous"
-            $changes = git log "$previous..HEAD" --pretty="- %s (%h)"
+            $changes = git log "$previous..HEAD" --pretty="- %s (%h)" -- $plugin
           } else {
             $heading = "## Recent changes"
-            $changes = git log -20 --pretty="- %s (%h)"
+            $changes = git log -20 --pretty="- %s (%h)" -- $plugin
           }
           @($heading, "") + $changes | Set-Content release-notes.md
 
