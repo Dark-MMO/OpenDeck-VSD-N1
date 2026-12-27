@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/icon-readme.png" alt="VSD Inside N1 plugin icon" width="180">
+</p>
+
 # OpenDeck VSD Inside N1 Plugin
 
 An unofficial [OpenDeck](https://github.com/4ndv/opendeck) plugin for the **VSD Inside N1** control surface.
@@ -12,6 +16,7 @@ This repository contains the plugin source, build scripts, and device rules need
   - [Windows](#windows)
 - [Device layout](#device-layout)
 - [Building from source](#building-from-source)
+- [Setting up a fork](#setting-up-a-fork)
 - [Adding support for other devices](#adding-support-for-other-devices)
 - [Acknowledgments](#acknowledgments)
 - [Disclaimer](DISCLAIMER.md)
@@ -103,6 +108,20 @@ This prepares the Docker image used for macOS cross-compilation.
 ```sh
 just package
 ```
+
+## Setting up a fork
+
+GitHub Actions builds the Windows and Linux plugin and publishes a release when you push to `main`. A fork does not copy the original repository's settings, so set these up first:
+
+1. **Enable workflows:** open the **Actions** tab and confirm that you want to run them.
+2. **Add the release delay:** go to **Settings → Environments → New environment**, name it `release`, turn on **Wait timer**, enter `60` minutes and save. Without this, releases are published immediately.
+3. **Allow releases, if publishing fails with a permission error:** under **Settings → Actions → General → Workflow permissions**, select **Read and write permissions**.
+
+The wait timer is available for public repositories. Private repositories need GitHub Enterprise.
+
+Each new push to `main` cancels the pending release and restarts the wait. To run a build without pushing, open **Actions → Package → Run workflow**.
+
+The download links in this README point to the original repository, so change them to your own.
 
 ## Adding support for other devices
 
